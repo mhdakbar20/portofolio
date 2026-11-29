@@ -417,6 +417,20 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastProjectPreviewTrigger = null;
 
   if (projectPreviewModal && projectPreviewTitle && projectPreviewCategory && projectPreviewImage && projectPreviewVideo && projectPreviewStatus && projectPreviewClose) {
+    const getGoogleDrivePreviewUrl = (shareUrl) => {
+      try {
+        const url = new URL(shareUrl);
+        if (url.hostname !== 'drive.google.com') return null;
+
+        const fileId = url.pathname.match(/^\/file\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
+        return fileId && /^[\w-]+$/.test(fileId)
+          ? `https://drive.google.com/file/d/${fileId}/preview`
+          : null;
+      } catch {
+        return null;
+      }
+    };
+
     projectPreviewTriggers.forEach((trigger) => {
       trigger.addEventListener('click', () => {
         const projectCard = trigger.closest('.project-card');
@@ -430,10 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
         projectPreviewImage.hidden = true;
         projectPreviewVideo.hidden = true;
         projectPreviewStatus.hidden = true;
-        projectPreviewVideo.pause();
         projectPreviewVideo.removeAttribute('src');
-        projectPreviewVideo.removeAttribute('poster');
-        projectPreviewVideo.load();
 
         if (categories.includes('design') && projectImage) {
           projectPreviewCategory.textContent = 'Desain';
@@ -442,12 +453,11 @@ document.addEventListener('DOMContentLoaded', () => {
           projectPreviewImage.hidden = false;
         } else if (categories.includes('multimedia')) {
           projectPreviewCategory.textContent = 'Multimedia';
-          const videoSource = projectCard.dataset.projectVideo?.trim();
+          const videoSource = getGoogleDrivePreviewUrl(projectCard.dataset.projectVideo?.trim() || '');
           if (videoSource) {
             projectPreviewVideo.src = videoSource;
-            if (projectImage) projectPreviewVideo.poster = projectImage.currentSrc || projectImage.src;
+            projectPreviewVideo.title = `Video proyek: ${projectTitle}`;
             projectPreviewVideo.hidden = false;
-            projectPreviewVideo.load();
           } else {
             projectPreviewStatus.hidden = false;
           }
@@ -469,10 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (event.target === projectPreviewModal) closeProjectPreview();
     });
     projectPreviewModal.addEventListener('close', () => {
-      projectPreviewVideo.pause();
       projectPreviewVideo.removeAttribute('src');
-      projectPreviewVideo.removeAttribute('poster');
-      projectPreviewVideo.load();
       lastProjectPreviewTrigger?.focus();
     });
   }

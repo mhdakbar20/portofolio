@@ -3804,19 +3804,20 @@ button {
 }
 
 .project-preview-modal__content img,
-.project-preview-modal__content video {
+.project-preview-modal__content iframe {
   display: block;
   width: 100%;
-  max-height: min(70vh, 680px);
-  object-fit: contain;
-}
-
-.project-preview-modal__content video {
+  height: min(70vh, 680px);
+  border: 0;
   background-color: #000;
 }
 
+.project-preview-modal__content img {
+  object-fit: contain;
+}
+
 .project-preview-modal__content img[hidden],
-.project-preview-modal__content video[hidden],
+.project-preview-modal__content iframe[hidden],
 .project-preview-modal__content [hidden] {
   display: none;
 }
