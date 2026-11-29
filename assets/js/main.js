@@ -404,6 +404,80 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ------------------------------------------------------------------------
+  // 8C. MODAL PREVIEW PROYEK
+  // ------------------------------------------------------------------------
+  const projectPreviewModal = document.getElementById('project-preview-modal');
+  const projectPreviewTitle = document.getElementById('project-preview-title');
+  const projectPreviewCategory = document.getElementById('project-preview-category');
+  const projectPreviewImage = document.getElementById('project-preview-image');
+  const projectPreviewVideo = document.getElementById('project-preview-video');
+  const projectPreviewStatus = document.getElementById('project-preview-status');
+  const projectPreviewClose = document.querySelector('[data-project-preview-close]');
+  const projectPreviewTriggers = document.querySelectorAll('[data-project-preview]');
+  let lastProjectPreviewTrigger = null;
+
+  if (projectPreviewModal && projectPreviewTitle && projectPreviewCategory && projectPreviewImage && projectPreviewVideo && projectPreviewStatus && projectPreviewClose) {
+    projectPreviewTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const projectCard = trigger.closest('.project-card');
+        const categories = projectCard?.dataset.projectCategory?.split(/\s+/) || [];
+        const projectTitle = projectCard?.querySelector('.project-card__title')?.textContent.trim();
+        const projectImage = projectCard?.querySelector('.project-card__img');
+        if (!projectCard || !projectTitle) return;
+
+        lastProjectPreviewTrigger = trigger;
+        projectPreviewTitle.textContent = projectTitle;
+        projectPreviewImage.hidden = true;
+        projectPreviewVideo.hidden = true;
+        projectPreviewStatus.hidden = true;
+        projectPreviewVideo.pause();
+        projectPreviewVideo.removeAttribute('src');
+        projectPreviewVideo.removeAttribute('poster');
+        projectPreviewVideo.load();
+
+        if (categories.includes('design') && projectImage) {
+          projectPreviewCategory.textContent = 'Desain';
+          projectPreviewImage.src = projectImage.currentSrc || projectImage.src;
+          projectPreviewImage.alt = projectImage.alt || projectTitle;
+          projectPreviewImage.hidden = false;
+        } else if (categories.includes('multimedia')) {
+          projectPreviewCategory.textContent = 'Multimedia';
+          const videoSource = projectCard.dataset.projectVideo?.trim();
+          if (videoSource) {
+            projectPreviewVideo.src = videoSource;
+            if (projectImage) projectPreviewVideo.poster = projectImage.currentSrc || projectImage.src;
+            projectPreviewVideo.hidden = false;
+            projectPreviewVideo.load();
+          } else {
+            projectPreviewStatus.hidden = false;
+          }
+        } else {
+          return;
+        }
+
+        projectPreviewModal.showModal();
+        projectPreviewClose.focus();
+      });
+    });
+
+    const closeProjectPreview = () => {
+      projectPreviewModal.close();
+    };
+
+    projectPreviewClose.addEventListener('click', closeProjectPreview);
+    projectPreviewModal.addEventListener('click', (event) => {
+      if (event.target === projectPreviewModal) closeProjectPreview();
+    });
+    projectPreviewModal.addEventListener('close', () => {
+      projectPreviewVideo.pause();
+      projectPreviewVideo.removeAttribute('src');
+      projectPreviewVideo.removeAttribute('poster');
+      projectPreviewVideo.load();
+      lastProjectPreviewTrigger?.focus();
+    });
+  }
+
+  // ------------------------------------------------------------------------
   // 9. CAROUSEL PROYEK DENGAN FOKUS KARTU TENGAH
   // ------------------------------------------------------------------------
   const projectsTrack = document.getElementById('projects-track');
