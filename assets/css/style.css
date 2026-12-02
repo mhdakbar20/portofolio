@@ -1249,6 +1249,76 @@ button {
   }
 }
 
+.nav__link--cv {
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.2);
+}
+
+.nav__link--cv:hover,
+.nav__link--cv:focus-visible {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.nav__link--cv svg {
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .nav__link--cv {
+    padding-inline: 0.85rem;
+  }
+
+  .nav__link--cv::after {
+    display: none;
+  }
+}
+
+[data-theme="dark"] .nav__link--cv,
+[data-theme="dark"] .nav__link--cv:hover,
+[data-theme="dark"] .nav__link--cv:focus-visible {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #141210;
+}
+
+[data-theme="dark"] .nav__link--cv:hover,
+[data-theme="dark"] .nav__link--cv:focus-visible {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+@media (min-width: 768px) and (max-width: 1050px) {
+  .logo__text {
+    display: none;
+  }
+
+  .header__shortcuts {
+    display: none;
+  }
+
+  .nav__list {
+    gap: 0.1rem;
+    padding-inline: 0.25rem;
+  }
+
+  .nav__link {
+    padding-inline: 0.55rem;
+  }
+
+  .nav__link--cv {
+    padding-inline: 0.7rem;
+  }
+}
+
 /* --------------------------------------------------------------------------
    6. HERO SECTION
    -------------------------------------------------------------------------- */
