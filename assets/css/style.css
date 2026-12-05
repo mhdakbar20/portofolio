@@ -3239,6 +3239,20 @@ button {
   display: none;
 }
 
+.timeline__item[hidden] {
+  display: none;
+}
+
+.timeline__load-more {
+  display: flex;
+  width: fit-content;
+  margin: 1.25rem auto 0;
+}
+
+.timeline__load-more[hidden] {
+  display: none;
+}
+
 .timeline__marker {
   position: absolute;
   top: 18px;

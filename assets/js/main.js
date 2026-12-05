@@ -243,12 +243,54 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. FILTER KATEGORI PENGALAMAN
   // ------------------------------------------------------------------------
   const experienceFilters = document.querySelectorAll('[data-experience-filter]');
-  const experienceItems = document.querySelectorAll('[data-experience-category]');
+  const experienceItems = [...document.querySelectorAll('[data-experience-category]')];
+  const experienceLoadMore = document.getElementById('experience-load-more');
+  const experienceInitialLimit = 3;
+  const experienceBatchSize = 3;
+  let experienceVisibleLimit = experienceLoadMore ? experienceInitialLimit : Infinity;
+  let selectedExperienceCategory = 'all';
 
   if (experienceFilters.length > 0 && experienceItems.length > 0) {
+    const getMatchingExperienceItems = () => experienceItems.filter((item) => (
+      selectedExperienceCategory === 'all' || item.dataset.experienceCategory === selectedExperienceCategory
+    ));
+
+    const updateExperienceItems = () => {
+      const matchingItems = getMatchingExperienceItems();
+      const matchingItemSet = new Set(matchingItems);
+      let matchingItemIndex = 0;
+
+      experienceItems.forEach((item) => {
+        const matchesFilter = matchingItemSet.has(item);
+        const isBeyondVisibleLimit = matchesFilter && matchingItemIndex >= experienceVisibleLimit;
+        if (matchesFilter) matchingItemIndex += 1;
+        item.classList.toggle('is-filtered-out', !matchesFilter);
+        item.hidden = !matchesFilter || (experienceLoadMore && isBeyondVisibleLimit);
+        if (!matchesFilter) item.querySelector('details')?.removeAttribute('open');
+      });
+
+      if (experienceLoadMore) {
+        const hasMoreItems = matchingItems.length > experienceInitialLimit;
+        experienceLoadMore.hidden = !hasMoreItems;
+
+        if (experienceVisibleLimit >= matchingItems.length) {
+          experienceLoadMore.textContent = 'Tampilkan lebih sedikit';
+          experienceLoadMore.setAttribute('aria-expanded', 'true');
+        } else {
+          const remainingItems = matchingItems.length - experienceVisibleLimit;
+          const nextBatchSize = Math.min(experienceBatchSize, remainingItems);
+          experienceLoadMore.textContent = `Tampilkan ${nextBatchSize} pengalaman lainnya`;
+          experienceLoadMore.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      requestTimelineProgress();
+    };
+
     experienceFilters.forEach((filterButton) => {
       filterButton.addEventListener('click', () => {
-        const selectedCategory = filterButton.dataset.experienceFilter;
+        selectedExperienceCategory = filterButton.dataset.experienceFilter;
+        experienceVisibleLimit = experienceLoadMore ? experienceInitialLimit : Infinity;
 
         experienceFilters.forEach((button) => {
           const isActive = button === filterButton;
@@ -256,15 +298,21 @@ document.addEventListener('DOMContentLoaded', () => {
           button.setAttribute('aria-pressed', String(isActive));
         });
 
-        experienceItems.forEach((item) => {
-          const shouldShow = selectedCategory === 'all' || item.dataset.experienceCategory === selectedCategory;
-          item.classList.toggle('is-filtered-out', !shouldShow);
-          if (!shouldShow) item.querySelector('details')?.removeAttribute('open');
-        });
-
-        requestTimelineProgress();
+        updateExperienceItems();
       });
     });
+
+    if (experienceLoadMore) {
+      experienceLoadMore.addEventListener('click', () => {
+        const matchingItems = getMatchingExperienceItems();
+        experienceVisibleLimit = experienceVisibleLimit >= matchingItems.length
+          ? experienceInitialLimit
+          : experienceVisibleLimit + experienceBatchSize;
+        updateExperienceItems();
+      });
+    }
+
+    updateExperienceItems();
   }
 
   // ------------------------------------------------------------------------
