@@ -344,8 +344,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     documentationTriggers.forEach((trigger) => {
       trigger.addEventListener('click', () => {
-        const timelineCard = trigger.closest('.timeline__card');
-        const evidenceSource = timelineCard?.querySelector('.timeline__evidence-source');
+        const documentationCard = trigger.closest('.timeline__card, .project-card');
+        const evidenceSource = documentationCard?.querySelector('.timeline__evidence-source');
         const evidenceImages = evidenceSource ? evidenceSource.querySelectorAll('.timeline__evidence-preview img') : [];
 
         if (!evidenceSource || evidenceImages.length === 0) return;
@@ -353,9 +353,9 @@ document.addEventListener('DOMContentLoaded', () => {
         lastDocumentationTrigger = trigger;
         documentationImages = [...evidenceImages];
         activeDocumentationImage = 0;
-        experienceModalTitle.textContent = timelineCard.querySelector('.timeline__title')?.textContent.trim() || trigger.dataset.docsTitle || 'Dokumentasi Pengalaman';
+        experienceModalTitle.textContent = documentationCard.querySelector('.timeline__title, .project-card__title')?.textContent.trim() || trigger.dataset.docsTitle || 'Dokumentasi Pengalaman';
         if (experienceModalEyebrow) {
-          experienceModalEyebrow.textContent = timelineCard.querySelector('.timeline__badge')?.textContent.trim() || 'Dokumentasi pengalaman';
+          experienceModalEyebrow.textContent = documentationCard.querySelector('.timeline__badge, .project-card__category-tag')?.textContent.trim() || 'Dokumentasi pengalaman';
         }
         renderDocumentationImage();
         experienceDocsModal.showModal();
@@ -494,8 +494,8 @@ document.addEventListener('DOMContentLoaded', () => {
         projectPreviewStatus.hidden = true;
         projectPreviewVideo.removeAttribute('src');
 
-        if (categories.includes('design') && projectImage) {
-          projectPreviewCategory.textContent = 'Desain';
+        if ((categories.includes('design') || categories.includes('photography')) && projectImage) {
+          projectPreviewCategory.textContent = categories.includes('photography') ? 'Fotografi' : 'Desain';
           projectPreviewImage.src = projectImage.currentSrc || projectImage.src;
           projectPreviewImage.alt = projectImage.alt || projectTitle;
           projectPreviewImage.hidden = false;
